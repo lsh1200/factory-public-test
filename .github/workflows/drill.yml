@@ -1,0 +1,27 @@
+# Drill workflow: shows what a run gets (event, head repository, runner); the token's permissions
+# appear in "Set up job". Hosted runners only; no secrets.
+name: drill
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - name: What this run gets
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "event: $EVENT"
+          echo "head repository: $HEAD_REPO"
+          echo "runner: $RUNNER_NAME ($RUNNER_ENVIRONMENT)"
