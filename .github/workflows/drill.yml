@@ -1,5 +1,6 @@
-# Drill workflow: shows what a run gets (event, head repository, runner); the token's permissions
-# appear in "Set up job". Hosted runners only; no secrets.
+# Drill workflow: shows what a run gets (event, head repository, runner, and whether the dummy
+# DRILL_SECRET reached it, never its value); the token's permissions appear in "Set up job".
+# Hosted runners only. DRILL_SECRET is a random dummy for the fork-PR drill (O77), removed after it.
 name: drill
 
 on:
@@ -19,9 +20,11 @@ jobs:
     steps:
       - name: What this run gets
         env:
+          DRILL_SECRET: ${{ secrets.DRILL_SECRET }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           EVENT: ${{ github.event_name }}
         run: |
+          if [ -n "$DRILL_SECRET" ]; then echo "drill secret: present"; else echo "drill secret: absent"; fi
           echo "event: $EVENT"
           echo "head repository: $HEAD_REPO"
           echo "runner: $RUNNER_NAME ($RUNNER_ENVIRONMENT)"
